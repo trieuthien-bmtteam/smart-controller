@@ -174,7 +174,8 @@
     while (mine === polling) {
       await wait(2000);
       const list = await rpc('web_devices').catch(() => null);
-      if (mine === polling && list?.find(x => x.id === d.id && x.online)) { store(PICK, d.id); toast('Thiết bị đã kết nối'); return start(); }
+      const fresh = list?.find(x => x.online && !devices.some(o => o.id === x.id));  // kể cả khi dán mã của lần mở trang trước
+      if (mine === polling && fresh) { store(PICK, fresh.id); toast('Thiết bị đã kết nối'); return start(); }
     }
   }
   async function start() {

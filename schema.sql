@@ -173,8 +173,10 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare k text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''); new_id uuid;
 begin
   if auth.uid() is null then raise sqlstate 'PT401' using message = 'Hãy đăng nhập lại'; end if;
-  delete from public.devices where owner = auth.uid() and seen_at is null;
-  if (select count(*) from public.devices where owner = auth.uid()) >= 10 then raise sqlstate 'PT409' using message = 'Tối đa 10 thiết bị'; end if;
+  -- Mã chưa dùng còn hiệu lực một ngày, để tải lại trang không làm hỏng mã vừa chép. Giữ tối đa 20 mã.
+  delete from public.devices d where d.owner = auth.uid() and d.seen_at is null and (d.created_at < now() - interval '1 day'
+    or d.id in (select x.id from public.devices x where x.owner = auth.uid() and x.seen_at is null order by x.created_at desc offset 19));
+  if (select count(*) from public.devices where owner = auth.uid() and seen_at is not null) >= 10 then raise sqlstate 'PT409' using message = 'Tối đa 10 thiết bị'; end if;
   insert into public.devices (owner, key_hash) values (auth.uid(), encode(sha256(convert_to(k, 'UTF8')), 'hex')) returning id into new_id;
   return json_build_object('id', new_id, 'key', k);
 end $$;
