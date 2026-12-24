@@ -35,7 +35,7 @@ const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const MODES = ['Thủ công', 'Cảm biến', 'Tự động'];
 const IR_STATE = { idle: 0, sending: 1, learning: 2, testing: 3 };
 const EV = { learned: 2, learnFailed: 3, sent: 4, sendFailed: 5, loadOn: 7, loadOff: 8, run: 11, missed: 12, error: 13, power: 14, script: 15 };
-const BY = ['Hệ thống', 'Web', 'Telegram', 'Lịch', 'Cảm biến', 'Tự động', 'Nút BOOT', 'Kịch bản', 'Phím tắt iPhone'];
+const BY = ['Hệ thống', 'Web', 'Telegram', 'Lịch', 'Cảm biến', 'Tự động', 'Nút BOOT', 'Kịch bản', 'Liên kết cũ'];  // mục cuối chỉ còn trong nhật ký của bản 1.2.0
 
 // ---------------------------------------------------------------- tiện ích
 
@@ -732,7 +732,6 @@ function scriptSheet(item) {
   }
   draw();
   fill(s.body, field('Tên kịch bản', name), h('div', { class: 'setgroup' }, h('span', {}, 'Các bước, chạy từ trên xuống'), list, adders), look.el, err, item && h('div', { class: 'pills' },
-    btn('Phím tắt iPhone', 'slim', () => { s.close(); linkSheet(1, item); }),
     btn('Xóa kịch bản', 'slim warn', async () => {
       const used = schedules.filter(x => x.action === 3 && x.irId === item.id).length;
       if (await ask('Xóa ' + item.name, used ? `${used} lịch đang dùng kịch bản này sẽ dừng lại.` : 'Các lệnh IR trong kịch bản không bị xóa.', 'Xóa', true) && await run(null, () => del('/api/scripts?id=' + item.id), 'Đã xóa')) s.close();
@@ -744,31 +743,6 @@ function scriptSheet(item) {
     const body = { name: name.value.trim(), icon: look.icon, color: look.color, steps };
     if (await run(e, () => item ? put('/api/scripts?id=' + item.id, body) : post('/api/scripts', body), 'Đã lưu')) s.close();
   }));
-}
-
-// ---------------------------------------------------------------- Phím tắt iPhone
-
-// Trang chạy bằng http nên trình duyệt không cho dùng navigator.clipboard.
-function copyText(box) {
-  box.focus(); box.select(); box.setSelectionRange(0, 999);
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { /* báo bên dưới */ }
-  toast(ok ? 'Đã sao chép liên kết' : 'Hãy giữ vào ô liên kết rồi chọn Sao chép', !ok);
-}
-async function linkSheet(kind, item) {
-  const s = sheet('Phím tắt iPhone'), box = h('div', { class: 'form' });
-  const guide = h('ol', { class: 'guide' }, ['Trên iPhone, mở ứng dụng Phím tắt và bấm dấu +.', 'Thêm tác vụ Lấy nội dung của URL (Get Contents of URL) rồi dán liên kết vào.', 'Mở phần tùy chọn của tác vụ, đổi phương thức GET thành POST.', `Đặt tên phím tắt là “${item.name}” rồi lưu. Tên này cũng là câu để gọi Siri.`, 'Chạy thử. Nếu iPhone hỏi quyền mạng nội bộ thì chọn Cho phép.'].map(t => h('li', {}, t)));
-  const act = (remove) => async e => { const d = await run(e, () => post('/api/links', { kind, id: item.id, remove })); if (d) draw(remove ? '' : d.token); };
-  function draw(token) {
-    if (!token) return fill(box, h('p', {}, `Tạo liên kết riêng để chạy “${item.name}” từ iPhone. iPhone phải ở cùng mạng với thiết bị.`), btn('Tạo liên kết', 'main', act(false)));
-    const host = state?.net.sta ? state.net.ip : location.hostname, url = input(`http://${host}/run/${token}`, { readOnly: true, 'aria-label': 'Liên kết', onclick: e => e.target.select() });
-    fill(box, field('Liên kết', url, 'Ai ở cùng mạng và có liên kết này đều chạy được nút này, nhưng không vào được Cài đặt.'),
-      !cfg?.wifi.static && h('p', { class: 'small dim' }, 'Nên đặt IP tĩnh trong Cài đặt, Wi-Fi. Khi IP đổi thì liên kết cũ không dùng được.'),
-      h('div', { class: 'pills' }, btn('Sao chép liên kết', 'main', () => copyText(url))), guide,
-      h('div', { class: 'pills' }, btn('Tạo liên kết mới', 'slim', async e => { const b = e.currentTarget; if (await ask('Tạo liên kết mới', 'Liên kết cũ sẽ ngừng hoạt động ngay.', 'Tạo mới')) await act(false)(b); }), btn('Xóa liên kết', 'slim warn', act(true))));
-  }
-  fill(s.body, box);
-  try { draw((await get('/api/links')).items.find(l => l.kind === kind && l.id === item.id)?.token); } catch (e) { toast(e.message, true); }
 }
 
 // ---------------------------------------------------------------- Remote IR
@@ -888,7 +862,6 @@ function irSheet(id) {
     h('div', { class: 'two' }, field('Số lần phát', repeats, 'Lệnh đảo trạng thái nên để 1'), field('Khoảng nghỉ (ms)', gap), field('Sóng mang (kHz)', carrier)), fav.el,
     h('div', { class: 'facts-list small' }, [['Số xung', it.pulses], ['Mã CRC32', it.crc], ['Tạo lúc', stamp(it.created)], ['Sửa lúc', stamp(it.modified)]].map(([a, b]) => h('div', {}, h('span', {}, a), h('span', { class: 'num' }, b)))),
     h('div', { class: 'pills' },
-      btn('Phím tắt iPhone', 'slim', () => { s.close(); linkSheet(0, it); }),
       btn('Xem Raw Data', 'slim', async e => { const d = await run(e, () => get('/api/ir/raw?id=' + id)); if (d) showRaw(raw, d); }),
       btn('Kiểm tra phát', 'slim', e => irTest(e, id, test)),
       btn('Tải file', 'slim', async e => { const d = await run(e, () => get('/api/ir/raw?id=' + id)); if (d) saveFile(`ir-${slug(it.name)}.json`, { format: 'thien-ir-1', commands: [d] }); })),
@@ -1281,7 +1254,7 @@ function passwordSheet() {
 }
 function backupSheet() {
   const s = sheet('Sao lưu và khôi phục'), note = h('p', { class: 'small dim' }), say = t => { note.textContent = t; };
-  fill(s.body, h('p', {}, 'File gồm lệnh IR, kịch bản, lịch, cấu hình MOSFET, IR và giờ. Mật khẩu Wi-Fi và token Telegram không nằm trong file. Liên kết Phím tắt cũng không được sao lưu, phải tạo lại.'), h('div', { class: 'pills' },
+  fill(s.body, h('p', {}, 'File gồm lệnh IR, kịch bản, lịch, cấu hình MOSFET, IR và giờ. Mật khẩu Wi-Fi và token Telegram không nằm trong file.'), h('div', { class: 'pills' },
     btn('Tải bản sao lưu', '', e => run(e, async () => {
       const { load, ir, system } = await get('/api/config'), { items } = await get('/api/schedules'), scenes = (await get('/api/scripts')).items;
       saveFile('sao-luu.json', { format: 'thien-backup-1', config: { load, ir, system }, schedules: items, scripts: scenes, commands: await allCommands(t => say('Đang đọc lệnh ' + t)) });

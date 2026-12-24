@@ -352,8 +352,8 @@ html,body{background:transparent}html{background:var(--ground)}
 .dotico.live{background:var(--live);color:var(--live-ink)}
 .dotico.bad{background:var(--stop-soft);color:var(--stop-text)}
 
-/* Kịch bản và Phím tắt */
-.steps,.guide{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:n}
+/* Kịch bản */
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:n}
 .steps li{display:grid;gap:4px;padding:10px 10px 4px;border-radius:min(var(--r),18px);background:var(--sunk);counter-increment:n}
 .steps .do{display:flex;align-items:center;gap:10px}
 .steps .do::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--live);color:var(--live-ink);font-weight:600;font-size:.8125rem}
@@ -362,9 +362,6 @@ html,body{background:transparent}html{background:var(--ground)}
 .steps .dur{grid-template-columns:1fr 96px}
 .steps .row{justify-content:flex-end;gap:2px}
 .steps .btn.icon{background:none;box-shadow:none}
-.guide{padding-left:0;gap:8px}
-.guide li{counter-increment:n;display:flex;gap:10px;font-size:.9375rem}
-.guide li::before{content:counter(n) ".";font-weight:600;color:var(--live-text);min-width:18px}
 
 /* Kiểu mặt điều khiển MOSFET */
 .ring{padding:0;border-radius:50%}
