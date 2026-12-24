@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://geopvwzesuoadzerhsgs.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smart Controller</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=d0a6bc22fb">
+<script src="config.js?v=13beb8dc5d" defer></script>
+<script src="cloud.js?v=e5faeff2e0" defer></script>
+<script src="app.js?v=314412b5b2" defer></script>
+</head>
+<body>
+<main id="gate" hidden></main>
+<div id="app" hidden>
+  <nav id="nav" aria-label="Trang"></nav>
+  <div class="page">
+    <header id="top"></header>
+    <div id="alert" hidden></div>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="toasts" popover="manual" role="status" aria-live="polite"></div>
+<noscript>Trang này cần JavaScript.</noscript>
+</body>
+</html>
